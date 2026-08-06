@@ -1,0 +1,73 @@
+DISPATCH SIMULATOR — NEXT STEPS
+================================
+Status as of last session. Phase 1 (MVP) per PROJECT_HANDOFF.MD §12.
+
+DONE
+----
+[x] 1. gridstatus smoke test (found + corrected §7 API errors: use
+       get_lmp(market=Markets.*), single "LMP" column for both DA and RT)
+[x] 2. DB schema + Alembic migration applied (5 tables in the "dispatch" DB)
+[x] 3. Optimizer (solve_dispatch + settle_against_real_time) + 6 unit tests
+[x] 4. Day-ahead LMP fetch (backend/app/data.py)
+[x] 5. Real-time LMP fetch + hourly aggregation + settlement
+[x] 6. Solar stub (fixed bell curve, clipped at inverter AC rating)
+[x] 7. API endpoints (9 routes, nested config payload, net-of-grid-charging
+       revenue) + 2 API smoke tests
+[x] 9. Backend test structure in place (8 tests passing total)
+
+TODO
+----
+[ ] 8. FRONTEND (biggest remaining piece) — Vite + React/TS + Mantine +
+       ECharts + React Query + React Router.
+       Scaffold:
+         cd frontend
+         npm install react react-dom react-router-dom @tanstack/react-query \
+           @mantine/core @mantine/hooks @mantine/dates @emotion/react dayjs \
+           echarts echarts-for-react
+         npm install -D vite @vitejs/plugin-react typescript @types/react \
+           @types/react-dom vitest jsdom @testing-library/react \
+           @testing-library/jest-dom
+       Files (per CLAUDE.md target shape):
+         src/main.tsx        providers (Mantine theme, QueryClient, Router)
+         src/api.ts          fetch calls + TS types (base URL http://localhost:8000)
+         src/App.tsx         shell (sidebar + top bar) + route table
+         src/pages/Projects.tsx        table + empty state
+         src/pages/EditProject.tsx     new/edit form, live-derived values, validation
+         src/pages/RunSimulation.tsx   project+date picker, loading + error states
+         src/pages/Results.tsx         KPI cards + chart + energy footer
+         src/pages/RunHistory.tsx      per-project run table
+         src/components/DispatchChart.tsx  3-panel shared-x-axis ECharts composite
+                                           (price / dispatch stack / SOC) + crosshair
+       Routes: /projects, /projects/new, /projects/:id/edit, /simulate,
+               /runs/:runId, /projects/:id/runs
+       Design: design_handoff_dispatch_simulator/ (README tokens + .dc.html mock).
+               Use Mantine primitives; set theme primary to indigo #635bff.
+               Density > exact hex. Add the crosshair tooltip the mock lacks.
+       Tests: 1-2 Vitest render tests (e.g. Results KPI card from sample data).
+
+[ ] 10. README.md — project summary; how to run (local); what's real vs.
+        stubbed (solar is STUBBED); key decisions (POI coupling, wholesale-only,
+        CAISO/SP15, day-ahead-as-single-LP, composition data model, DA/RT
+        settlement + hourly-aggregation simplification, net-revenue definition,
+        gridstatus API correction); what's next (§12 Phase 2); known limitations.
+
+PHASE 2 (stretch — only after Phase 1 fully works, §12)
+-------
+  - Deployment (Vercel/Cloudflare + Render), or docker-compose fallback
+  - RT perfect-foresight re-optimization (2nd solve_dispatch on RT prices)
+  - Real solar irradiance API (swap the stub, keep get_solar_profile signature)
+  - Node selector, wind asset type, degradation cost term
+
+RESUME COMMANDS
+---------------
+  Backend:  cd backend && .venv/bin/uvicorn app.main:app --port 8000   (docs: /docs)
+  Tests:    cd backend && .venv/bin/python -m pytest tests/ -q
+  Postgres: runs as a Homebrew service; DB "dispatch" is migrated.
+
+OPEN NOTES
+----------
+  - Revenue is NET of grid-charging (confirmed decision), = optimizer objective.
+  - April 14 2024 is a negative-midday-price day; optimizer curtails/stores
+    solar midday and discharges into the evening peak — good interview material.
+  - Battery is optional in the data model (solar-only projects supported via a
+    zero-capacity battery config in the optimizer).
