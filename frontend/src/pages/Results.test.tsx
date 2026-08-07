@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MantineProvider } from "@mantine/core";
 import { describe, expect, it, vi } from "vitest";
 import Results from "./Results";
 import { api, ScenarioDetail } from "../api";
@@ -62,13 +63,15 @@ describe("Results", () => {
     const queryClient = new QueryClient();
 
     render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={["/runs/scenario-1"]}>
-          <Routes>
-            <Route path="/runs/:runId" element={<Results />} />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>,
+      <MantineProvider>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={["/runs/scenario-1"]}>
+            <Routes>
+              <Route path="/runs/:runId" element={<Results />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </MantineProvider>,
     );
 
     expect(await screen.findByText("Example Solar + Storage — SP15")).toBeInTheDocument();
