@@ -14,37 +14,29 @@ DONE
 [x] 7. API endpoints (9 routes, nested config payload, net-of-grid-charging
        revenue) + 2 API smoke tests
 [x] 9. Backend test structure in place (8 tests passing total)
+[x] 8. FRONTEND scaffolded — Vite + React/TS + Mantine + ECharts + React
+       Query + React Router. Written on a machine without Node installed,
+       so `npm install` / dev server / `npm test` have NOT been run yet —
+       do that first on whichever machine picks this up, before trusting
+       it renders correctly.
+       Files (all present, per CLAUDE.md target shape):
+         src/main.tsx, src/api.ts, src/App.tsx
+         src/pages/{Projects,EditProject,RunSimulation,Results,RunHistory}.tsx
+         src/components/DispatchChart.tsx (3-panel ECharts composite + crosshair)
+         src/pages/Results.test.tsx, src/components/DispatchChart.test.tsx
+       Routes wired as specified: /projects, /projects/new, /projects/:id/edit,
+         /simulate, /runs/:runId, /projects/:id/runs.
+       Deviation from design doc: no per-row "Delete" button on Projects —
+         neither NEXT_STEPS nor the design brief called for it in the MVP UI,
+         even though the backend supports DELETE /project-configs/{id}.
+       Still needed before calling Phase 1 UI done:
+         - npm install, npm run dev, click through all 5 screens against a
+           live backend + Postgres
+         - npm test (Results.tsx + DispatchChart.tsx render tests, unrun)
+         - visually compare against design_handoff_dispatch_simulator/ mock
 
 TODO
 ----
-[ ] 8. FRONTEND (biggest remaining piece) — Vite + React/TS + Mantine +
-       ECharts + React Query + React Router.
-       Scaffold:
-         cd frontend
-         npm install react react-dom react-router-dom @tanstack/react-query \
-           @mantine/core @mantine/hooks @mantine/dates @emotion/react dayjs \
-           echarts echarts-for-react
-         npm install -D vite @vitejs/plugin-react typescript @types/react \
-           @types/react-dom vitest jsdom @testing-library/react \
-           @testing-library/jest-dom
-       Files (per CLAUDE.md target shape):
-         src/main.tsx        providers (Mantine theme, QueryClient, Router)
-         src/api.ts          fetch calls + TS types (base URL http://localhost:8000)
-         src/App.tsx         shell (sidebar + top bar) + route table
-         src/pages/Projects.tsx        table + empty state
-         src/pages/EditProject.tsx     new/edit form, live-derived values, validation
-         src/pages/RunSimulation.tsx   project+date picker, loading + error states
-         src/pages/Results.tsx         KPI cards + chart + energy footer
-         src/pages/RunHistory.tsx      per-project run table
-         src/components/DispatchChart.tsx  3-panel shared-x-axis ECharts composite
-                                           (price / dispatch stack / SOC) + crosshair
-       Routes: /projects, /projects/new, /projects/:id/edit, /simulate,
-               /runs/:runId, /projects/:id/runs
-       Design: design_handoff_dispatch_simulator/ (README tokens + .dc.html mock).
-               Use Mantine primitives; set theme primary to indigo #635bff.
-               Density > exact hex. Add the crosshair tooltip the mock lacks.
-       Tests: 1-2 Vitest render tests (e.g. Results KPI card from sample data).
-
 [ ] 10. README.md — project summary; how to run (local); what's real vs.
         stubbed (solar is STUBBED); key decisions (POI coupling, wholesale-only,
         CAISO/SP15, day-ahead-as-single-LP, composition data model, DA/RT
@@ -63,6 +55,8 @@ RESUME COMMANDS
   Backend:  cd backend && .venv/bin/uvicorn app.main:app --port 8000   (docs: /docs)
   Tests:    cd backend && .venv/bin/python -m pytest tests/ -q
   Postgres: runs as a Homebrew service; DB "dispatch" is migrated.
+  Frontend: cd frontend && npm install && npm run dev   (expects backend on :8000)
+  FE tests: cd frontend && npm test
 
 OPEN NOTES
 ----------
